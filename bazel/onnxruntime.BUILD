@@ -111,7 +111,9 @@ __ONNXRUNTIME_WITHOUT_CUDA = {'onnxruntime_RUN_ONNX_TESTS':'OFF',
 'CMAKE_BUILD_TYPE':'Release',
 'onnxruntime_USE_EXTENSIONS': 'ON',
 'onnxruntime_EXTENSIONS_PATH': '$EXT_BUILD_ROOT/external/onnx_runtime/cmake/external/onnxruntime-extensions',
-'OCOS_ENABLE_BLINGFIRE': 'OFF'
+'OCOS_ENABLE_BLINGFIRE': 'OFF',
+'onnxruntime_USE_PREINSTALLED_EIGEN': 'ON',
+'eigen_SOURCE_PATH': '$EXT_BUILD_ROOT/external/onnx_runtime/cmake/external/eigen'
 }
 
 
@@ -173,7 +175,9 @@ __ONNXRUNTIME_WITH_CUDA = {'onnxruntime_RUN_ONNX_TESTS':'OFF',
 'onnxruntime_CUDA_HOME': CUDA_HOME,
 'onnxruntime_CUDNN_HOME': CUDNN_HOME,
 'CMAKE_CUDA_COMPILER': CUDA_HOME + "/bin/nvcc",
-'OCOS_ENABLE_BLINGFIRE': 'OFF'
+'OCOS_ENABLE_BLINGFIRE': 'OFF',
+'onnxruntime_USE_PREINSTALLED_EIGEN': 'ON',
+'eigen_SOURCE_PATH': '$EXT_BUILD_ROOT/external/onnx_runtime/cmake/external/eigen'
 }
 
 config_setting(
@@ -193,7 +197,7 @@ cmake(
     working_directory="cmake",
     build_args= [
         "--config Release",
-        "-j3"
+        "-j12"
     ],
     tags=["requires-network","no-sandbox"],
     features=["-default_compile_flags","-fno-canonical-system-headers", "-Wno-builtin-macro-redefined"],

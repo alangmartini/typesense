@@ -42,13 +42,27 @@ git_repository(
 )
 
 
+# github.com/microsoft/onnxruntime and microsoft/onnxruntime-extensions answer 404, so both are fetched
+# by commit from forks that still carry the same objects. Submodules are pinned to the commits upstream v31 pins,
+# except eigen: it is pinned to the commit eigen.cmake downloads as a gitlab.com archive (that download is refused
+# with a 403), and onnxruntime.BUILD builds against this checkout instead.
 new_git_repository(
     name="onnx_runtime",
-    branch= "rel-1.14.1",
+    commit = "c57cf374b67f72575546d7b4c69a1af4972e2b54",  # v1.14.1
     build_file = "//bazel:onnxruntime.BUILD",
-    remote= "https://github.com/microsoft/onnxruntime",
+    remote= "https://github.com/intel/onnxruntime",
     patches=["//bazel:onnx.patch"],
-    patch_cmds= ["git submodule sync && git submodule foreach  'git fetch --tags' && git submodule update --init --remote"]
+    patch_cmds= [
+        "git update-index --cacheinfo 160000,184492af172548edc76faa3922e5a8c6c62bce28,cmake/external/protobuf",
+        "git update-index --cacheinfo 160000,1ba785612a79fe749aa1e478336e534743372639,cmake/external/onnx",
+        "git update-index --cacheinfo 160000,d10b27fe37736d2944630ecd7557cefa95cf87c9,cmake/external/eigen",
+        "git update-index --cacheinfo 160000,a0448e5055e4740774e00d496f016d9fcd572200,cmake/external/libprotobuf-mutator",
+        "git update-index --cacheinfo 160000,d7b4130688bfa348392b921ab04015aa15c4f154,cmake/external/emsdk",
+        "git update-index --cacheinfo 160000,3859b3fd39fdb61761cfe8789e1f0c7d828a31e9,cmake/external/onnxruntime-extensions",
+        "git submodule init",
+        "git config submodule.cmake/external/onnxruntime-extensions.url https://github.com/samuel100/onnxruntime-extensions.git",
+        "git submodule update",
+    ],
 )
 
 new_git_repository(
@@ -61,7 +75,7 @@ new_git_repository(
 new_git_repository(
     name = "onnx_runtime_extensions",
     build_file = "//bazel:onnxruntime_extensions.BUILD",
-    remote = "https://github.com/microsoft/onnxruntime-extensions",
+    remote = "https://github.com/samuel100/onnxruntime-extensions",
     commit = "81e7799c69044c745239202085eb0a98f102937b",
     patches=["//bazel:onnx_ext.patch"],
 )
@@ -341,7 +355,8 @@ register_detected_cuda_toolchains()
 new_git_repository(
     name= "snowball",
     build_file = "//bazel:snowball.BUILD",
-    branch = "master",
+    # snowball renamed master to main; pin the commit upstream v31 pins.
+    commit = "2c40f9d8d93faa141e2a8ab640e404b815726c25",
     remote = "https://github.com/snowballstem/snowball.git"
 )
 
