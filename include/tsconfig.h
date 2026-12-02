@@ -74,6 +74,8 @@ private:
 
     bool enable_search_analytics;
 
+    bool enable_mcp;
+
     uint32_t analytics_flush_interval;
 
     uint32_t housekeeping_interval;
@@ -135,6 +137,7 @@ protected:
         this->reset_peers_on_error = false;
 
         this->enable_search_analytics = false;
+        this->enable_mcp = false;
         this->analytics_flush_interval = 3600;  // in seconds
         this->housekeeping_interval = 1800;     // in seconds
         this->db_compaction_interval = 0;     // in seconds, disabled
@@ -292,6 +295,10 @@ public:
         StringUtils::split(cors_domains_value, cors_values_vec, ",");
         cors_domains.clear();
         cors_domains.insert(cors_values_vec.begin(), cors_values_vec.end());
+    }
+
+    void set_enable_mcp(bool enable_mcp) {
+        this->enable_mcp = enable_mcp;
     }
 
     void set_enable_search_analytics(bool enable_search_analytics) {
@@ -466,6 +473,10 @@ public:
 
     bool get_enable_access_logging() const {
         return this->enable_access_logging;
+    }
+
+    bool get_enable_mcp() const {
+        return this->enable_mcp;
     }
 
     bool get_enable_search_analytics() const {

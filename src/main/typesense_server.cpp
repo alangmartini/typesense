@@ -1,6 +1,7 @@
 #include <housekeeper.h>
 #include "typesense_server_utils.h"
 #include "core_api.h"
+#include "mcp_handler.h"
 #include "tsconfig.h"
 #include "stackprinter.h"
 #include "backward.hpp"
@@ -24,6 +25,13 @@ void master_server_routes() {
     // NOTE: placing this first to score an immediate hit on O(N) route search
     server->get("/collections/:collection/documents/search", get_search, false, true);
     server->post("/multi_search", post_multi_search, false, true);
+
+    // Model Context Protocol (prototype): only with --enable-mcp, otherwise /mcp is a 404 like any unknown route
+    if(Config::get_instance().get_enable_mcp()) {
+        server->post("/mcp", post_mcp);
+        server->get("/mcp", get_mcp);
+        LOG(INFO) << "{\"event\":\"mcp_enabled\",\"route\":\"POST /mcp\"}";
+    }
 
     // document management
     // NOTE:`/documents/:id` end-points must be placed last in the list

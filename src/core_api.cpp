@@ -8,6 +8,7 @@
 #include <arpa/inet.h>
 #include "typesense_server_utils.h"
 #include "core_api.h"
+#include "mcp_handler.h"
 #include "string_utils.h"
 #include "collection.h"
 #include "collection_manager.h"
@@ -93,6 +94,19 @@ bool handle_authentication(std::map<std::string, std::string>& req_params,
                 req_auth_key == Config::get_instance().get_api_key() ||
                 req_auth_key == Config::get_instance().get_health_rusage_api_key()
                 );
+    }
+
+    if(rpath.handler == get_mcp) {
+        // GET /mcp only ever answers 405, whoever asks
+        return true;
+    }
+
+    if(rpath.handler == post_mcp) {
+        // MCP needs only what a search key holds. The collections the key may search are
+        // checked one by one inside the handler.
+        embedded_params_vec.clear();
+        embedded_params_vec.emplace_back(nlohmann::json::object());
+        return mcp_key_may_search(req_auth_key);
     }
 
     CollectionManager & collectionManager = CollectionManager::get_instance();

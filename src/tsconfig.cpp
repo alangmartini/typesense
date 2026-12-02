@@ -258,6 +258,7 @@ void Config::load_config_env() {
 
     this->enable_access_logging = ("TRUE" == get_env("TYPESENSE_ENABLE_ACCESS_LOGGING"));
     this->enable_search_analytics = ("TRUE" == get_env("TYPESENSE_ENABLE_SEARCH_ANALYTICS"));
+    this->enable_mcp = ("TRUE" == get_env("TYPESENSE_ENABLE_MCP"));
     this->enable_search_logging = ("TRUE" == get_env("TYPESENSE_ENABLE_SEARCH_LOGGING"));
 
     if(!get_env("TYPESENSE_DISK_USED_MAX_PERCENTAGE").empty()) {
@@ -504,6 +505,11 @@ void Config::load_config_file(cmdline::parser& options) {
     if(reader.Exists("server", "enable-access-logging")) {
         auto enable_access_logging_str = reader.Get("server", "enable-access-logging", "false");
         this->enable_access_logging = (enable_access_logging_str == "true");
+    }
+
+    if(reader.Exists("server", "enable-mcp")) {
+        auto enable_mcp_str = reader.Get("server", "enable-mcp", "false");
+        this->enable_mcp = (enable_mcp_str == "true");
     }
 
     if(reader.Exists("server", "enable-search-analytics")) {
@@ -758,6 +764,10 @@ void Config::load_config_cmd_args(cmdline::parser& options)  {
 
     if(options.exist("enable-search-analytics")) {
         this->enable_search_analytics = options.get<bool>("enable-search-analytics");
+    }
+
+    if(options.exist("enable-mcp")) {
+        this->enable_mcp = options.get<bool>("enable-mcp");
     }
 
     if(options.exist("enable-lazy-filter")) {

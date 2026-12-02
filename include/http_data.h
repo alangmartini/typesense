@@ -96,6 +96,7 @@ struct http_res {
         switch(status_code) {
             case 200: return "OK";
             case 201: return "Created";
+            case 202: return "Accepted";
             case 400: return "Bad Request";
             case 401: return "Unauthorized";
             case 403: return "Forbidden";
